@@ -12,10 +12,54 @@ export const DUNGEON_1 = {
         accent: '#4ade80'
     },
     waves: [
-        { name: { en: 'Sprout Slime', fr: 'Petit Slime Vert' }, sprite: 'slime_cute_green', isBoss: false, hp: 42, dmg: 7, armor: 1, xp: 25 },
-        { name: { en: 'Thorn Slime', fr: 'Slime Épineux' }, sprite: 'slime_spiky_dark', isBoss: false, hp: 52, dmg: 9, armor: 2, xp: 30 },
-        { name: { en: 'Dusk Spike Slime', fr: 'Slime Sombre Épineux' }, sprite: 'slime_spiky_abyss', isBoss: false, hp: 60, dmg: 11, armor: 2, xp: 35 },
-        { name: { en: 'Giant Violet Slime', fr: 'Slime Géant Violet' }, sprite: 'slime_boss_purple', isBoss: true, hp: 115, dmg: 15, armor: 5, xp: 75 }
+        {
+            name: { en: 'Sprout Slime', fr: 'Petit Slime Vert' },
+            sprite: 'slime_cute_green',
+            isBoss: false,
+            hp: 204,
+            dmg: 12,
+            armor: 3,
+            magicResist: 2,
+            attackSpeed: 1,
+            critChance: 0,
+            xp: 25
+        },
+        {
+            name: { en: 'Thorn Slime', fr: 'Slime Épineux' },
+            sprite: 'slime_spiky_dark',
+            isBoss: false,
+            hp: 264,
+            dmg: 16,
+            armor: 5,
+            magicResist: 4,
+            attackSpeed: 1.2,
+            critChance: 5,
+            xp: 30
+        },
+        {
+            name: { en: 'Dusk Spike Slime', fr: 'Slime Sombre Épineux' },
+            sprite: 'slime_spiky_abyss',
+            isBoss: false,
+            hp: 324,
+            dmg: 20,
+            armor: 6,
+            magicResist: 6,
+            attackSpeed: 1.35,
+            critChance: 8,
+            xp: 35
+        },
+        {
+            name: { en: 'Giant Violet Slime', fr: 'Slime Géant Violet' },
+            sprite: 'slime_boss_purple',
+            isBoss: true,
+            hp: 645,
+            dmg: 28,
+            armor: 10,
+            magicResist: 10,
+            attackSpeed: 1.5,
+            critChance: 12,
+            xp: 75
+        }
     ],
 
     drawBackground(ctx, width, height, groundY, animClock) {

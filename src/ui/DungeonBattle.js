@@ -5,6 +5,11 @@ import { getVisualForItem, getItemIconDataUrl, RARITIES } from '../data/items.js
 
 const LOGICAL_WIDTH = 1280;
 const LOGICAL_HEIGHT = 720;
+const FASTEST_ATTACK_INTERVAL_SECONDS = 1.4;
+
+const PLAYER_BASE_X = 330;
+const ENEMY_BASE_X = 945;
+const MELEE_MEET_GAP = 145;
 
 const TEXTS = {
     en: {
@@ -135,6 +140,58 @@ export class DungeonBattle {
         }
     }
 
+    _normalizeSpeed(value) {
+        const num = Number(value);
+        return Number.isFinite(num) && num > 0 ? num : 0;
+    }
+
+    _getReferenceAttackSpeed() {
+        const playerSpd = this.player ? this._normalizeSpeed(this.player.attackSpeed) : 0;
+        const enemySpd = this.enemy ? this._normalizeSpeed(this.enemy.attackSpeed) : 0;
+        return Math.max(playerSpd, enemySpd);
+    }
+
+    _getAttackIntervalSeconds(attackSpeed, referenceSpeed) {
+        const spd = this._normalizeSpeed(attackSpeed);
+        if (spd <= 0 || referenceSpeed <= 0) return null;
+        return FASTEST_ATTACK_INTERVAL_SECONDS * (referenceSpeed / spd);
+    }
+
+    _getDashDuration(intervalSeconds, isRanged = false) {
+        if (isRanged) return 0.18;
+        const safeInterval = Number.isFinite(intervalSeconds) && intervalSeconds > 0
+            ? intervalSeconds
+            : FASTEST_ATTACK_INTERVAL_SECONDS;
+        return Math.min(0.45, Math.max(0.18, safeInterval * 0.42));
+    }
+
+    _getDashTravelOffset(attackerSide) {
+        const targetX = attackerSide === 'player' ? ENEMY_BASE_X : PLAYER_BASE_X;
+        const baseX = attackerSide === 'player' ? PLAYER_BASE_X : ENEMY_BASE_X;
+        const delta = targetX - baseX;
+        const sign = delta >= 0 ? 1 : -1;
+        const distance = Math.max(0, Math.abs(delta) - MELEE_MEET_GAP);
+        return sign * distance;
+    }
+
+    _getPlayerCurrentX() {
+        if (!this.player || this.player.lungeTimer <= 0 || this.player.lungeDuration <= 0) {
+            return PLAYER_BASE_X;
+        }
+        const progress = 1 - (this.player.lungeTimer / this.player.lungeDuration);
+        const curve = Math.sin(Math.min(1, Math.max(0, progress)) * Math.PI);
+        return PLAYER_BASE_X + (this.player.lungeOffset || 0) * curve;
+    }
+
+    _getEnemyCurrentX() {
+        if (!this.enemy || this.enemy.lungeTimer <= 0 || this.enemy.lungeDuration <= 0) {
+            return ENEMY_BASE_X;
+        }
+        const progress = 1 - (this.enemy.lungeTimer / this.enemy.lungeDuration);
+        const curve = Math.sin(Math.min(1, Math.max(0, progress)) * Math.PI);
+        return ENEMY_BASE_X + (this.enemy.lungeOffset || 0) * curve;
+    }
+
     start(dungeon) {
         this.dungeon = dungeon;
         this.isActive = true;
@@ -146,6 +203,7 @@ export class DungeonBattle {
 
         this.foxRenderer.setEquipment(this.playerState.equipment);
         const stats = this.playerState.getComputedStats();
+        const playerAtkSpeed = this._normalizeSpeed(stats.attackSpeed);
 
         this.player = {
             maxHp: stats.hp,
@@ -154,16 +212,20 @@ export class DungeonBattle {
             magicResist: stats.magicResist,
             physicalDamage: stats.physicalDamage,
             magicPower: stats.magicPower,
+            attackSpeed: playerAtkSpeed,
             critChance: stats.critChance,
             isMage: this.playerState.equipment.weapon?.baseId === 'staff',
             hasPet: Boolean(this.playerState.equipment.pet),
-            attackTimer: 0,
-            attackInterval: 1.0,
+            charge: 0,
             lungeTimer: 0,
-            lungeDuration: 0.26,
+            lungeDuration: 0.28,
+            lungeOffset: 0,
             hurtTimer: 0,
             attackCount: 0
         };
+
+        this.turnQueue = [];
+        this.activeTurn = null;
 
         this.waveIndex = 0;
         this.totalXpGained = 0;
@@ -208,14 +270,26 @@ export class DungeonBattle {
 
     _spawnWave(index) {
         const waveDef = this.dungeon.waves[index];
+        const enemyAtkSpeed = this._normalizeSpeed(waveDef.attackSpeed);
+
+        this.player.charge = 0;
+        this.player.lungeTimer = 0;
+        this.player.lungeOffset = 0;
+
+        this.turnQueue = [];
+        this.activeTurn = null;
+
         this.enemy = {
             ...waveDef,
+            magicResist: waveDef.magicResist || 0,
+            critChance: waveDef.critChance || 0,
+            attackSpeed: enemyAtkSpeed,
             maxHp: waveDef.hp,
             hp: waveDef.hp,
-            attackTimer: 0.35,
-            attackInterval: waveDef.isBoss ? 1.45 : 1.35,
+            charge: 0,
             lungeTimer: 0,
-            lungeDuration: 0.26,
+            lungeDuration: 0.28,
+            lungeOffset: 0,
             hurtTimer: 0,
             isDead: false
         };
@@ -235,6 +309,89 @@ export class DungeonBattle {
         this._render();
 
         this.rafId = requestAnimationFrame((ts) => this._loop(ts));
+    }
+
+    _enqueueTurn(actorSide, intervalSeconds) {
+        if (this.isFinished) return;
+        if (actorSide === 'enemy' && (!this.enemy || this.enemy.isDead)) return;
+
+        // Évite d'empiler plusieurs tours du même acteur si l'autre attend déjà son tour
+        const alreadyQueued = this.turnQueue.some((t) => t.side === actorSide);
+        if (this.activeTurn?.side === actorSide && alreadyQueued) return;
+
+        this.turnQueue.push({
+            side: actorSide,
+            intervalSeconds
+        });
+    }
+
+    _startTurn(turn) {
+        if (this.isFinished || !this.enemy || this.enemy.isDead) {
+            this.activeTurn = null;
+            return;
+        }
+
+        if (turn.side === 'player') {
+            this.activeTurn = {
+                side: 'player',
+                impactTriggered: false,
+                impactRatio: this.player.isMage ? 0.35 : 0.5,
+                recoveryTimer: 0.1
+            };
+            this._triggerPlayerDash(turn.intervalSeconds);
+        } else {
+            this.activeTurn = {
+                side: 'enemy',
+                impactTriggered: false,
+                impactRatio: 0.5,
+                recoveryTimer: 0.1
+            };
+            this._triggerEnemyDash(turn.intervalSeconds);
+        }
+    }
+
+    _updateTurnSequence(dt) {
+        if (!this.activeTurn && this.turnQueue.length > 0 && !this.enemy.isDead && !this.isFinished) {
+            const nextTurn = this.turnQueue.shift();
+            this._startTurn(nextTurn);
+        }
+
+        if (!this.activeTurn) return;
+
+        const combatant = this.activeTurn.side === 'player' ? this.player : this.enemy;
+        if (!combatant) {
+            this.activeTurn = null;
+            return;
+        }
+
+        if (combatant.lungeTimer > 0 && combatant.lungeDuration > 0) {
+            const elapsed = combatant.lungeDuration - combatant.lungeTimer;
+            const progress = Math.min(1, Math.max(0, elapsed / combatant.lungeDuration));
+
+            if (!this.activeTurn.impactTriggered && progress >= this.activeTurn.impactRatio) {
+                this.activeTurn.impactTriggered = true;
+                if (this.activeTurn.side === 'player') {
+                    this._applyPlayerAttackDamage();
+                } else {
+                    this._applyEnemyAttackDamage();
+                }
+            }
+            return;
+        }
+
+        if (!this.activeTurn.impactTriggered) {
+            this.activeTurn.impactTriggered = true;
+            if (this.activeTurn.side === 'player') {
+                this._applyPlayerAttackDamage();
+            } else {
+                this._applyEnemyAttackDamage();
+            }
+        }
+
+        this.activeTurn.recoveryTimer -= dt;
+        if (this.activeTurn.recoveryTimer <= 0) {
+            this.activeTurn = null;
+        }
     }
 
     _update(dt) {
@@ -286,6 +443,8 @@ export class DungeonBattle {
         this.enemy.hurtTimer = Math.max(0, this.enemy.hurtTimer - dt);
 
         if (this.enemy.isDead) {
+            this.activeTurn = null;
+            this.turnQueue = [];
             this.waveTransitionTimer -= dt;
             if (this.waveTransitionTimer <= 0) {
                 this.waveIndex += 1;
@@ -298,23 +457,43 @@ export class DungeonBattle {
             return;
         }
 
-        this.player.attackTimer += dt;
-        if (this.player.attackTimer >= this.player.attackInterval) {
-            this.player.attackTimer -= this.player.attackInterval;
-            this._performPlayerAttack();
+        const referenceSpeed = this._getReferenceAttackSpeed();
+        const playerInterval = this._getAttackIntervalSeconds(this.player.attackSpeed, referenceSpeed);
+        const enemyInterval = this._getAttackIntervalSeconds(this.enemy.attackSpeed, referenceSpeed);
+
+        if (playerInterval !== null) {
+            this.player.charge += dt / playerInterval;
+            while (this.player.charge >= 1 && !this.enemy.isDead) {
+                this.player.charge -= 1;
+                this._enqueueTurn('player', playerInterval);
+            }
         }
 
-        if (!this.enemy.isDead) {
-            this.enemy.attackTimer += dt;
-            if (this.enemy.attackTimer >= this.enemy.attackInterval) {
-                this.enemy.attackTimer -= this.enemy.attackInterval;
-                this._performEnemyAttack();
+        if (enemyInterval !== null && !this.enemy.isDead && !this.isFinished) {
+            this.enemy.charge += dt / enemyInterval;
+            while (this.enemy.charge >= 1 && !this.isFinished) {
+                this.enemy.charge -= 1;
+                this._enqueueTurn('enemy', enemyInterval);
             }
+        }
+
+        this._updateTurnSequence(dt);
+    }
+
+    _triggerPlayerDash(intervalSeconds) {
+        if (!this.player.isMage) {
+            this.player.lungeDuration = this._getDashDuration(intervalSeconds, false);
+            this.player.lungeTimer = this.player.lungeDuration;
+            this.player.lungeOffset = this._getDashTravelOffset('player');
+        } else {
+            this.player.lungeDuration = this._getDashDuration(intervalSeconds, true);
+            this.player.lungeTimer = this.player.lungeDuration;
+            this.player.lungeOffset = 22;
         }
     }
 
-    _performPlayerAttack() {
-        this.player.lungeTimer = this.player.lungeDuration;
+    _applyPlayerAttackDamage() {
+        if (!this.enemy || this.enemy.isDead || this.isFinished) return;
         this.player.attackCount += 1;
 
         const basePower = this.player.isMage
@@ -322,7 +501,8 @@ export class DungeonBattle {
             : this.player.physicalDamage + this.player.magicPower * 0.35;
 
         const isCrit = Math.random() * 100 < this.player.critChance;
-        const mitigation = 100 / (100 + this.enemy.armor * 2);
+        const targetDefense = this.player.isMage ? this.enemy.magicResist : this.enemy.armor;
+        const mitigation = 100 / (100 + targetDefense * 2);
         const variance = 0.92 + Math.random() * 0.16;
         const dmg = Math.max(1, Math.round(basePower * mitigation * variance * (isCrit ? 1.75 : 1)));
 
@@ -372,7 +552,8 @@ export class DungeonBattle {
         }
 
         if (this.player.hasPet && this.player.attackCount % 2 === 0 && !this.enemy.isDead) {
-            const petDmg = Math.max(1, Math.round((this.player.magicPower * 0.45) * mitigation));
+            const petMitigation = 100 / (100 + this.enemy.magicResist * 2);
+            const petDmg = Math.max(1, Math.round((this.player.magicPower * 0.45) * petMitigation));
             this.projectiles.push({
                 x: 265,
                 y: 350,
@@ -389,21 +570,35 @@ export class DungeonBattle {
         }
     }
 
-    _performEnemyAttack() {
+    _triggerEnemyDash(intervalSeconds) {
+        this.enemy.lungeDuration = this._getDashDuration(intervalSeconds, false);
         this.enemy.lungeTimer = this.enemy.lungeDuration;
+        this.enemy.lungeOffset = this._getDashTravelOffset('enemy');
+    }
+
+    _applyEnemyAttackDamage() {
+        if (!this.enemy || this.enemy.isDead || this.isFinished) return;
+
         const avgDefense = (this.player.armor + this.player.magicResist) * 0.5;
         const mitigation = 100 / (100 + avgDefense * 2.2);
         const variance = 0.9 + Math.random() * 0.2;
-        const dmg = Math.max(1, Math.round(this.enemy.dmg * mitigation * variance));
+        const isCrit = Math.random() * 100 < (this.enemy.critChance || 0);
+        const dmg = Math.max(1, Math.round(this.enemy.dmg * mitigation * variance * (isCrit ? 1.5 : 1)));
 
         const foxHitX = 335;
         const foxHitY = 455;
 
         this.player.hp = Math.max(0, this.player.hp - dmg);
         this.player.hurtTimer = 0.18;
-        this.audio.playHit(false);
+        this.audio.playHit(isCrit);
         this._spawnHitParticles(foxHitX, foxHitY, '#ef4444', 12);
-        this._addFloatingText(foxHitX, 330, `-${dmg}`, '#f87171', 28);
+        this._addFloatingText(
+            foxHitX,
+            330,
+            isCrit ? `CRIT -${dmg}!` : `-${dmg}`,
+            isCrit ? '#fde047' : '#f87171',
+            28
+        );
 
         if (this.player.hp <= 0) {
             this._finishDungeon(false);
@@ -413,6 +608,8 @@ export class DungeonBattle {
     _onEnemyKilled() {
         if (this.enemy.isDead) return;
         this.enemy.isDead = true;
+        this.activeTurn = null;
+        this.turnQueue = [];
         this.waveTransitionTimer = 0.8;
         this.audio.playEnemyDeath();
 
@@ -456,6 +653,8 @@ export class DungeonBattle {
     _finishDungeon(victory) {
         if (this.isFinished) return;
         this.isFinished = true;
+        this.activeTurn = null;
+        this.turnQueue = [];
         this.sdk.gameplayStop();
 
         let goldWon = 0;
@@ -581,7 +780,6 @@ export class DungeonBattle {
             this._drawDefaultBackground(ctx, groundY);
         }
 
-        // Particules lumineuses flottantes
         const moteColor = this.dungeon.moteColor || this.dungeon.theme.accent;
         for (const m of this.ambientMotes) {
             const driftX = Math.sin(this.animClock * 1.6 + m.phase) * 20;
@@ -600,7 +798,6 @@ export class DungeonBattle {
             this._drawDefaultFloor(ctx, groundY);
         }
 
-        // Vignette douce
         const vignette = ctx.createRadialGradient(640, 360, 420, 640, 360, 820);
         vignette.addColorStop(0, 'rgba(0, 0, 0, 0)');
         vignette.addColorStop(1, 'rgba(0, 0, 0, 0.36)');
@@ -621,12 +818,8 @@ export class DungeonBattle {
 
         const groundY = 562;
 
-        // Renard du joueur
-        const playerLungeProgress = this.player.lungeTimer > 0
-            ? Math.sin((this.player.lungeTimer / this.player.lungeDuration) * Math.PI)
-            : 0;
         const playerBob = Math.sin(this.animClock * 3.8) * 4;
-        const foxCenterX = 330 + playerLungeProgress * 85;
+        const foxCenterX = this._getPlayerCurrentX();
         const foxSize = 212;
 
         ctx.save();
@@ -660,12 +853,8 @@ export class DungeonBattle {
             ctx.stroke();
         }
 
-        // Monstre / Boss
         if (this.enemy && !this.enemy.isDead) {
-            const enemyLungeProgress = this.enemy.lungeTimer > 0
-                ? Math.sin((this.enemy.lungeTimer / this.enemy.lungeDuration) * Math.PI)
-                : 0;
-            const enemyX = 945 - enemyLungeProgress * 85;
+            const enemyX = this._getEnemyCurrentX();
 
             drawEnemySprite(
                 ctx,
@@ -678,7 +867,6 @@ export class DungeonBattle {
             );
         }
 
-        // Effets d'attaque
         for (const s of this.slashEffects) {
             const t = 1 - s.life / s.maxLife;
             ctx.save();
@@ -692,7 +880,6 @@ export class DungeonBattle {
             ctx.restore();
         }
 
-        // Projectiles
         for (const proj of this.projectiles) {
             ctx.save();
             ctx.fillStyle = proj.color;
@@ -711,7 +898,6 @@ export class DungeonBattle {
             ctx.restore();
         }
 
-        // Particules d'impact
         for (const p of this.particles) {
             ctx.save();
             ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
@@ -722,37 +908,56 @@ export class DungeonBattle {
             ctx.restore();
         }
 
-        // HUD Combat
+        const playerStatsRow = [
+            { type: 'phys', value: `${this.player.physicalDamage}`, color: '#fb923c' },
+            { type: 'mag', value: `${this.player.magicPower}`, color: '#c084fc' },
+            { type: 'armor', value: `${this.player.armor}`, color: '#e2e8f0' },
+            { type: 'mr', value: `${this.player.magicResist}`, color: '#38bdf8' },
+            { type: 'spd', value: `${this.player.attackSpeed}`, color: '#facc15' },
+            { type: 'crit', value: `${this.player.critChance}%`, color: '#f87171' }
+        ];
+
         this._drawCombatantHUD(ctx, {
-            x: 70,
-            y: 34,
-            width: 390,
+            x: 55,
+            y: 20,
+            width: 450,
             label: `Lv.${this.playerState.level}`,
             badge: null,
+            stats: playerStatsRow,
             hp: this.player.hp,
             maxHp: this.player.maxHp,
-            atkRatio: this.player.attackTimer / this.player.attackInterval,
+            atkRatio: this.player.charge,
             barColorTop: '#4ade80',
             barColorBot: '#16a34a'
         });
 
         if (this.enemy && !this.enemy.isDead) {
             const enemyName = this.enemy.name[this.lang] || this.enemy.name.en;
+            const enemyStatsRow = [
+                { type: 'phys', value: `${this.enemy.dmg}`, color: '#fb923c' },
+                { type: 'armor', value: `${this.enemy.armor}`, color: '#e2e8f0' },
+                { type: 'mr', value: `${this.enemy.magicResist}`, color: '#38bdf8' },
+                { type: 'spd', value: `${this.enemy.attackSpeed}`, color: '#facc15' }
+            ];
+            if (this.enemy.critChance > 0) {
+                enemyStatsRow.push({ type: 'crit', value: `${this.enemy.critChance}%`, color: '#f87171' });
+            }
+
             this._drawCombatantHUD(ctx, {
-                x: LOGICAL_WIDTH - 460,
-                y: 34,
-                width: 390,
+                x: LOGICAL_WIDTH - 505,
+                y: 20,
+                width: 450,
                 label: enemyName,
                 badge: this.enemy.isBoss ? this.t.boss : null,
+                stats: enemyStatsRow,
                 hp: this.enemy.hp,
                 maxHp: this.enemy.maxHp,
-                atkRatio: this.enemy.attackTimer / this.enemy.attackInterval,
+                atkRatio: this.enemy.charge,
                 barColorTop: this.enemy.isBoss ? '#c084fc' : '#f87171',
                 barColorBot: this.enemy.isBoss ? '#7e22ce' : '#dc2626'
             });
         }
 
-        // Textes flottants
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.lineJoin = 'round';
@@ -777,12 +982,77 @@ export class DungeonBattle {
         ctx.restore();
     }
 
-    _drawCombatantHUD(ctx, { x, y, width, label, badge, hp, maxHp, atkRatio, barColorTop, barColorBot }) {
-        const pad = 16;
-        const cardH = 92;
+    _drawMiniStatIcon(ctx, type, cx, cy, color) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.fillStyle = color;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        if (type === 'phys') {
+            ctx.beginPath();
+            ctx.moveTo(-4, 4);
+            ctx.lineTo(4, -4);
+            ctx.moveTo(-2.5, 0.5);
+            ctx.lineTo(0.5, 3.5);
+            ctx.stroke();
+        } else if (type === 'mag') {
+            ctx.beginPath();
+            ctx.arc(0, 0, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(-1.2, -1.2, 1.3, 0, Math.PI * 2);
+            ctx.fill();
+        } else if (type === 'armor') {
+            ctx.beginPath();
+            ctx.moveTo(-3.5, -4);
+            ctx.lineTo(3.5, -4);
+            ctx.lineTo(3.5, 0.5);
+            ctx.lineTo(0, 4.5);
+            ctx.lineTo(-3.5, 0.5);
+            ctx.closePath();
+            ctx.fill();
+        } else if (type === 'mr') {
+            ctx.beginPath();
+            ctx.moveTo(0, -4.5);
+            ctx.lineTo(3.8, 0);
+            ctx.lineTo(0, 4.5);
+            ctx.lineTo(-3.8, 0);
+            ctx.closePath();
+            ctx.fill();
+        } else if (type === 'spd') {
+            ctx.beginPath();
+            ctx.moveTo(1, -4.5);
+            ctx.lineTo(-3, 0.5);
+            ctx.lineTo(0, 0.5);
+            ctx.lineTo(-1, 4.5);
+            ctx.lineTo(3, -0.5);
+            ctx.lineTo(0, -0.5);
+            ctx.closePath();
+            ctx.fill();
+        } else if (type === 'crit') {
+            ctx.beginPath();
+            ctx.moveTo(0, -4.5);
+            ctx.lineTo(0, 4.5);
+            ctx.moveTo(-4.5, 0);
+            ctx.lineTo(4.5, 0);
+            ctx.stroke();
+            ctx.fillStyle = '#fef08a';
+            ctx.fillRect(-1.5, -1.5, 3, 3);
+        }
+
+        ctx.restore();
+    }
+
+    _drawCombatantHUD(ctx, { x, y, width, label, badge, stats = [], hp, maxHp, atkRatio, barColorTop, barColorBot }) {
+        const pad = 14;
+        const cardH = 122;
 
         ctx.save();
-        ctx.fillStyle = 'rgba(11, 16, 26, 0.84)';
+        ctx.fillStyle = 'rgba(11, 16, 26, 0.86)';
         ctx.strokeStyle = badge ? '#a855f7' : '#475569';
         ctx.lineWidth = 2.5;
         ctx.beginPath();
@@ -790,33 +1060,62 @@ export class DungeonBattle {
         ctx.fill();
         ctx.stroke();
 
-        ctx.font = '800 20px "Trebuchet MS", "Segoe UI", sans-serif';
+        ctx.font = '800 19px "Trebuchet MS", "Segoe UI", sans-serif';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = '#f8fafc';
-        ctx.fillText(label, x + pad, y + 23);
+        ctx.fillText(label, x + pad, y + 21);
 
         if (badge) {
             ctx.font = '800 13px "Trebuchet MS", "Segoe UI", sans-serif';
             const badgeW = ctx.measureText(badge).width + 16;
             const bx = x + width - pad - badgeW;
-            const by = y + 11;
+            const by = y + 10;
             ctx.fillStyle = '#581c87';
             ctx.strokeStyle = '#c084fc';
             ctx.lineWidth = 1.5;
             ctx.beginPath();
-            ctx.roundRect(bx, by, badgeW, 22, 6);
+            ctx.roundRect(bx, by, badgeW, 21, 6);
             ctx.fill();
             ctx.stroke();
 
             ctx.fillStyle = '#f3e8ff';
             ctx.textAlign = 'center';
-            ctx.fillText(badge, bx + badgeW / 2, by + 11.5);
+            ctx.fillText(badge, bx + badgeW / 2, by + 11);
+        }
+
+        const statsY = y + 38;
+        const statsH = 24;
+        const innerW = width - pad * 2;
+        if (stats.length > 0) {
+            const gap = 5;
+            const chipW = (innerW - gap * (stats.length - 1)) / stats.length;
+            ctx.font = '800 13px "Trebuchet MS", "Segoe UI", sans-serif';
+            ctx.textBaseline = 'middle';
+
+            stats.forEach((st, idx) => {
+                const cx = x + pad + idx * (chipW + gap);
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+                ctx.strokeStyle = 'rgba(71, 85, 105, 0.75)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(cx, statsY, chipW, statsH, 5);
+                ctx.fill();
+                ctx.stroke();
+
+                const iconX = cx + 11;
+                const midY = statsY + statsH / 2;
+                this._drawMiniStatIcon(ctx, st.type, iconX, midY, st.color);
+
+                ctx.fillStyle = st.color;
+                ctx.textAlign = 'left';
+                ctx.fillText(st.value, cx + 20, midY + 0.5);
+            });
         }
 
         const barX = x + pad;
-        const barY = y + 41;
-        const barW = width - pad * 2;
+        const barY = y + 69;
+        const barW = innerW;
         const barH = 24;
 
         ctx.fillStyle = '#090d16';
@@ -846,7 +1145,7 @@ export class DungeonBattle {
         ctx.fillStyle = '#ffffff';
         ctx.fillText(hpLabel, barX + barW / 2, barY + barH / 2 + 0.5);
 
-        const atkY = y + 71;
+        const atkY = y + 100;
         const atkH = 8;
         ctx.fillStyle = '#090d16';
         ctx.beginPath();

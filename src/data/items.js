@@ -8,6 +8,17 @@ export const SLOT_TYPES = {
     PET: 'pet'
 };
 
+export const POOLABLE_NON_HP_STATS = [
+    'physicalDamage',
+    'magicPower',
+    'armor',
+    'magicResist',
+    'attackSpeed',
+    'critChance'
+];
+
+export const STAT_DISPLAY_ORDER = [...POOLABLE_NON_HP_STATS];
+
 export const RARITIES = {
     common: {
         id: 'common',
@@ -39,12 +50,62 @@ export const RARITIES = {
     }
 };
 
+const ROLL_MIN = 0.75;
+const ROLL_MAX = 1.25;
+const TRINKET_STAT_COUNT = 3;
+
+function rollStatMultiplier() {
+    return ROLL_MIN + Math.random() * (ROLL_MAX - ROLL_MIN);
+}
+
+function pickRandomStats(pool, count) {
+    const copy = [...pool];
+    for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy.slice(0, Math.min(count, copy.length));
+}
+
+function generateItemRolls(def, level = 1, rarityId = 'common') {
+    const rolls = {};
+
+    if (def.pickRandomCount) {
+        const rawSelected = pickRandomStats(
+            def.statPool || POOLABLE_NON_HP_STATS,
+            def.pickRandomCount
+        );
+        const orderedSelected = STAT_DISPLAY_ORDER.filter((k) => rawSelected.includes(k));
+        const lvl = Math.max(1, Math.floor(level));
+        const rarMult = RARITIES[rarityId]?.multiplier || 1.0;
+        const scale = (1 + (lvl - 1) * 0.25) * rarMult;
+
+        rolls._selectedStats = orderedSelected;
+        for (const key of orderedSelected) {
+            if (key === 'hp') continue;
+            rolls[key] = Number((rollStatMultiplier() * scale).toFixed(2));
+        }
+        return rolls;
+    }
+
+    const statKeys = STAT_DISPLAY_ORDER.filter(
+        (key) => (def.baseStats?.[key] ?? 0) > 0 || (def.growthPerLevel?.[key] ?? 0) > 0
+    );
+
+    for (const key of statKeys) {
+        if (key === 'hp') continue;
+        rolls[key] = Number(rollStatMultiplier().toFixed(2));
+    }
+
+    return rolls;
+}
+
 export const EQUIPMENT_CATALOG = {
     helmet: {
         baseId: 'helmet',
         slotType: SLOT_TYPES.HELMET,
-        baseStats: { hp: 15, armor: 3, magicResist: 2 },
-        growthPerLevel: { hp: 12, armor: 2, magicResist: 2 },
+        baseStats: { armor: 4, magicResist: 4 },
+        growthPerLevel: { armor: 3, magicResist: 3 },
         visualsByLevel: {
             1: {
                 name: { en: 'Scout Hood', fr: 'Capuche d’éclaireur' },
@@ -134,8 +195,8 @@ export const EQUIPMENT_CATALOG = {
     armor: {
         baseId: 'armor',
         slotType: SLOT_TYPES.ARMOR,
-        baseStats: { hp: 25, armor: 5, magicResist: 3 },
-        growthPerLevel: { hp: 18, armor: 4, magicResist: 3 },
+        baseStats: { armor: 6, magicResist: 6 },
+        growthPerLevel: { armor: 4, magicResist: 4 },
         visualsByLevel: {
             1: {
                 name: { en: 'Ranger Jerkin', fr: 'Pourpoint de rôdeur' },
@@ -224,8 +285,8 @@ export const EQUIPMENT_CATALOG = {
     leggings: {
         baseId: 'leggings',
         slotType: SLOT_TYPES.LEGGINGS,
-        baseStats: { hp: 20, armor: 4, magicResist: 2 },
-        growthPerLevel: { hp: 14, armor: 3, magicResist: 2 },
+        baseStats: { armor: 5, magicResist: 5 },
+        growthPerLevel: { armor: 3, magicResist: 3 },
         visualsByLevel: {
             1: {
                 name: { en: 'Leather Leggings', fr: 'Jambières en cuir' },
@@ -311,8 +372,8 @@ export const EQUIPMENT_CATALOG = {
     boots: {
         baseId: 'boots',
         slotType: SLOT_TYPES.BOOTS,
-        baseStats: { armor: 3, magicResist: 3, critChance: 3 },
-        growthPerLevel: { armor: 2, magicResist: 2, critChance: 1 },
+        baseStats: { armor: 3, magicResist: 3, attackSpeed: 2, critChance: 4 },
+        growthPerLevel: { armor: 2, magicResist: 2, attackSpeed: 1, critChance: 2 },
         visualsByLevel: {
             1: {
                 name: { en: 'Paw Boots', fr: 'Bottes pattes-agiles' },
@@ -396,8 +457,8 @@ export const EQUIPMENT_CATALOG = {
         baseId: 'sword',
         slotType: SLOT_TYPES.WEAPON,
         gripOffset: { x: 8, y: 22 },
-        baseStats: { physicalDamage: 10, critChance: 2 },
-        growthPerLevel: { physicalDamage: 8, critChance: 1 },
+        baseStats: { physicalDamage: 12, critChance: 5 },
+        growthPerLevel: { physicalDamage: 9, critChance: 2 },
         visualsByLevel: {
             1: {
                 name: { en: 'Hunter Gladius', fr: 'Glaive de chasseur' },
@@ -529,8 +590,8 @@ export const EQUIPMENT_CATALOG = {
         baseId: 'staff',
         slotType: SLOT_TYPES.WEAPON,
         gripOffset: { x: 10, y: 18 },
-        baseStats: { magicPower: 11, critChance: 2 },
-        growthPerLevel: { magicPower: 9, critChance: 1 },
+        baseStats: { magicPower: 13, critChance: 5 },
+        growthPerLevel: { magicPower: 10, critChance: 2 },
         visualsByLevel: {
             1: {
                 name: { en: 'Verdant Druid Staff', fr: 'Bâton de druide' },
@@ -659,8 +720,8 @@ export const EQUIPMENT_CATALOG = {
     necklace: {
         baseId: 'necklace',
         slotType: SLOT_TYPES.NECKLACE,
-        baseStats: { hp: 12, physicalDamage: 3, magicPower: 3 },
-        growthPerLevel: { hp: 10, physicalDamage: 3, magicPower: 3 },
+        pickRandomCount: TRINKET_STAT_COUNT,
+        statPool: POOLABLE_NON_HP_STATS,
         visualsByLevel: {
             1: {
                 name: { en: 'Amber Fang', fr: 'Croc d’ambre' },
@@ -744,8 +805,8 @@ export const EQUIPMENT_CATALOG = {
     pet: {
         baseId: 'pet',
         slotType: SLOT_TYPES.PET,
-        baseStats: { magicResist: 4, critChance: 3, magicPower: 5 },
-        growthPerLevel: { magicResist: 3, critChance: 1, magicPower: 4 },
+        pickRandomCount: TRINKET_STAT_COUNT,
+        statPool: POOLABLE_NON_HP_STATS,
         visualsByLevel: {
             1: {
                 name: { en: 'Azure Wisp', fr: 'Feu follet azur' },
@@ -828,11 +889,16 @@ export const EQUIPMENT_CATALOG = {
     }
 };
 
-export function createItemInstance(baseId, level = 1, rarity = 'common') {
+export function createItemInstance(baseId, level = 1, rarity = 'common', customRolls = null) {
+    const safeLevel = Math.max(1, Math.floor(level));
+    const safeRarity = RARITIES[rarity] ? rarity : 'common';
+    const def = EQUIPMENT_CATALOG[baseId];
+
     return {
         baseId,
-        level: Math.max(1, Math.floor(level)),
-        rarity: RARITIES[rarity] ? rarity : 'common'
+        level: safeLevel,
+        rarity: safeRarity,
+        rolls: customRolls || (def ? generateItemRolls(def, safeLevel, safeRarity) : {})
     };
 }
 
@@ -866,17 +932,35 @@ export function computeItemStats(itemInstance) {
 
     const rarity = RARITIES[itemInstance.rarity] || RARITIES.common;
     const lvlIndex = Math.max(0, (itemInstance.level || 1) - 1);
+    const rolls = itemInstance.rolls || {};
     const result = {};
 
-    const statKeys = new Set([
-        ...Object.keys(def.baseStats || {}),
-        ...Object.keys(def.growthPerLevel || {})
-    ]);
+    if (def.pickRandomCount) {
+        const selectedSet = new Set(
+            Array.isArray(rolls._selectedStats)
+                ? rolls._selectedStats
+                : Object.keys(rolls).filter((k) => !k.startsWith('_'))
+        );
 
-    for (const key of statKeys) {
+        for (const key of STAT_DISPLAY_ORDER) {
+            if (!selectedSet.has(key) || key === 'hp') continue;
+            const rollVal = Number.isFinite(rolls[key]) ? rolls[key] : 0;
+            const rounded = Math.round(rollVal);
+            if (rounded > 0) {
+                result[key] = rounded;
+            }
+        }
+        return result;
+    }
+
+    for (const key of STAT_DISPLAY_ORDER) {
+        if (key === 'hp') continue;
         const base = def.baseStats?.[key] || 0;
         const growth = def.growthPerLevel?.[key] || 0;
-        const raw = (base + growth * lvlIndex) * rarity.multiplier;
+        if (base <= 0 && growth <= 0) continue;
+
+        const rollMult = Number.isFinite(rolls[key]) ? rolls[key] : 1.0;
+        const raw = (base + growth * lvlIndex) * rarity.multiplier * rollMult;
         const rounded = Math.round(raw);
         if (rounded > 0) {
             result[key] = rounded;

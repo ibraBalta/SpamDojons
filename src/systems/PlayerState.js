@@ -228,6 +228,7 @@ export class PlayerState {
             magicResist: 5 + lvlBonus * 2,
             physicalDamage: 14 + lvlBonus * 4,
             magicPower: 10 + lvlBonus * 4,
+            attackSpeed: 1,
             critChance: 6
         };
 
@@ -241,6 +242,7 @@ export class PlayerState {
             stats.magicResist += itemStats.magicResist || 0;
             stats.physicalDamage += itemStats.physicalDamage || 0;
             stats.magicPower += itemStats.magicPower || 0;
+            stats.attackSpeed += itemStats.attackSpeed || 0;
             stats.critChance += itemStats.critChance || 0;
         }
 

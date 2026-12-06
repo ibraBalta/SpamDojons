@@ -21,6 +21,7 @@ const TEXTS = {
         magicResist: 'Magic Resist',
         physicalDamage: 'Physical Damage',
         magicPower: 'Magic Power',
+        attackSpeed: 'Attack Speed',
         critChance: 'Critical %',
         chests: [
             { id: 'wood', name: 'Ironbound Chest (Lv.1)', cost: 50, minLvl: 1, rarities: ['common', 'rare'], colors: ['#78350f', '#b45309', '#94a3b8'] },
@@ -40,6 +41,7 @@ const TEXTS = {
         magicResist: 'Résistance magique',
         physicalDamage: 'Dégâts physiques',
         magicPower: 'Puissance magique',
+        attackSpeed: 'Vitesse d’attaque',
         critChance: 'Critique %',
         chests: [
             { id: 'wood', name: 'Coffre cerclé (Niv.1)', cost: 50, minLvl: 1, rarities: ['common', 'rare'], colors: ['#78350f', '#b45309', '#94a3b8'] },
@@ -141,6 +143,15 @@ function createStatIconDataUrl(statKey) {
         ctx.fillRect(2, 4, 8, 4);
         ctx.fillStyle = '#f3e8ff';
         ctx.fillRect(4, 4, 2, 2);
+    } else if (statKey === 'attackSpeed') {
+        ctx.fillStyle = '#eab308';
+        ctx.fillRect(6, 1, 3, 2);
+        ctx.fillRect(4, 3, 4, 2);
+        ctx.fillRect(3, 5, 6, 2);
+        ctx.fillRect(5, 7, 3, 2);
+        ctx.fillRect(4, 9, 2, 2);
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(5, 3, 2, 3);
     } else {
         ctx.fillStyle = '#f87171';
         ctx.fillRect(5, 1, 2, 10);
@@ -202,6 +213,7 @@ export class CharacterMenu {
             magicResist: createStatIconDataUrl('magicResist'),
             physicalDamage: createStatIconDataUrl('physicalDamage'),
             magicPower: createStatIconDataUrl('magicPower'),
+            attackSpeed: createStatIconDataUrl('attackSpeed'),
             critChance: createStatIconDataUrl('critChance')
         };
 
@@ -484,6 +496,7 @@ export class CharacterMenu {
             { key: 'magicResist', label: this.t.magicResist, value: s.magicResist, accent: '#38bdf8' },
             { key: 'physicalDamage', label: this.t.physicalDamage, value: s.physicalDamage, accent: '#fb923c' },
             { key: 'magicPower', label: this.t.magicPower, value: s.magicPower, accent: '#c084fc' },
+            { key: 'attackSpeed', label: this.t.attackSpeed, value: s.attackSpeed, accent: '#facc15' },
             { key: 'critChance', label: this.t.critChance, value: `${s.critChance}%`, accent: '#f87171' }
         ];
 
@@ -513,6 +526,7 @@ export class CharacterMenu {
             magicResist: this.t.magicResist,
             physicalDamage: this.t.physicalDamage,
             magicPower: this.t.magicPower,
+            attackSpeed: this.t.attackSpeed,
             critChance: this.t.critChance
         };
 

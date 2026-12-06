@@ -1,4 +1,4 @@
-import { EQUIPMENT_CATALOG } from './items.js';
+import { EQUIPMENT_CATALOG, createItemInstance } from './items.js';
 import { DUNGEON_1 } from './dungeons/dungeon1.js';
 import { DUNGEON_2 } from './dungeons/dungeon2.js';
 import { DUNGEON_3 } from './dungeons/dungeon3.js';
@@ -13,6 +13,7 @@ import { DUNGEON_10 } from './dungeons/dungeon10.js';
 export { drawEnemySprite } from '../graphics/enemySprites.js';
 
 const ALL_BASE_IDS = Object.keys(EQUIPMENT_CATALOG);
+const BOSS_RARITY_BONUS = 22;
 
 export const DUNGEONS = [
     DUNGEON_1,
@@ -34,9 +35,8 @@ export function getDungeonById(id) {
 export function rollDropForEnemy(dungeonId, isBoss = false) {
     const baseId = ALL_BASE_IDS[Math.floor(Math.random() * ALL_BASE_IDS.length)];
     const roll = Math.random() * 100;
-    const bossBonus = isBoss ? 22 : 0;
-    const tierBonus = dungeonId * 2.5;
-    const score = roll + bossBonus + tierBonus;
+    const bossBonus = isBoss ? BOSS_RARITY_BONUS : 0;
+    const score = roll + bossBonus;
 
     let rarity = 'common';
     if (score >= 112) {
@@ -47,9 +47,5 @@ export function rollDropForEnemy(dungeonId, isBoss = false) {
         rarity = 'rare';
     }
 
-    return {
-        baseId,
-        level: dungeonId,
-        rarity
-    };
+    return createItemInstance(baseId, dungeonId, rarity);
 }
