@@ -1,3 +1,8 @@
+:root {
+    --slot-glow: rgba(148, 163, 184, 0.2);
+    --node-accent: #64748b;
+}
+
 * {
     box-sizing: border-box;
     margin: 0;
@@ -47,7 +52,6 @@ body {
     width: 100%;
     height: 100%;
     image-rendering: pixelated;
-    image-rendering: crisp-edges;
 }
 
 #game-container canvas.battle-canvas {
@@ -126,7 +130,6 @@ body {
     width: 2.3cqh;
     height: 2.3cqh;
     image-rendering: pixelated;
-    image-rendering: crisp-edges;
 }
 
 .top-shop-btn {
@@ -178,7 +181,6 @@ body {
     width: 100%;
     height: 100%;
     image-rendering: pixelated;
-    image-rendering: crisp-edges;
 }
 
 /* GRILLE 3 COLONNES */
@@ -258,7 +260,6 @@ body {
     height: 84%;
     object-fit: contain;
     image-rendering: pixelated;
-    image-rendering: crisp-edges;
     filter: drop-shadow(0 0.3cqh 0.2cqh rgba(0, 0, 0, 0.85));
 }
 
@@ -424,7 +425,6 @@ body {
     height: 2.45cqh;
     flex-shrink: 0;
     image-rendering: pixelated;
-    image-rendering: crisp-edges;
 }
 
 .stat-label {
@@ -532,7 +532,6 @@ body {
     width: 6.5cqh;
     height: 5.8cqh;
     image-rendering: pixelated;
-    image-rendering: crisp-edges;
     filter: drop-shadow(0 0.35cqh 0.3cqh rgba(0, 0, 0, 0.8));
 }
 

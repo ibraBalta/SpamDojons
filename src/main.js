@@ -4,6 +4,7 @@ import { PlayerState } from './systems/PlayerState.js';
 import { CharacterMenu } from './ui/CharacterMenu.js';
 import { DungeonMap } from './ui/DungeonMap.js';
 import { DungeonBattle } from './ui/DungeonBattle.js';
+import { DevTools } from './ui/DevTools.js';
 
 async function bootstrap() {
     const sdk = new CrazyGamesManager();
@@ -41,6 +42,9 @@ async function bootstrap() {
         dungeonMap.show();
         sdk.gameplayStart();
     });
+
+    // Outils développeur (à supprimer avant publication)
+    new DevTools({ playerState, sdk });
 
     window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' || e.ctrlKey || e.metaKey) return;
