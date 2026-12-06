@@ -5,15 +5,15 @@ const ALL_BASE_IDS = Object.keys(EQUIPMENT_CATALOG);
 export const DUNGEONS = [
     {
         id: 1,
-        name: { en: 'Whispering Woods', fr: 'Bois Murmurants' },
+        name: { en: 'Slime Forest', fr: 'Forêt des Slimes' },
         mapPos: { x: 10, y: 74 },
         goldReward: 60,
-        theme: { skyTop: '#132a24', skyBot: '#1f4238', groundTop: '#2d5a3c', groundBot: '#1a3824', accent: '#4ade80' },
+        theme: { skyTop: '#0d231b', skyBot: '#214a38', groundTop: '#2f5e36', groundBot: '#142918', accent: '#4ade80' },
         waves: [
-            { name: { en: 'Moss Slime', fr: 'Gluant de mousse' }, sprite: 'slime', isBoss: false, hp: 42, dmg: 7, armor: 1, xp: 25 },
-            { name: { en: 'Forest Goblin', fr: 'Gobelin sylvestre' }, sprite: 'goblin', isBoss: false, hp: 52, dmg: 9, armor: 2, xp: 30 },
-            { name: { en: 'Briar Wolf', fr: 'Loup des ronces' }, sprite: 'wolf', isBoss: false, hp: 60, dmg: 11, armor: 2, xp: 35 },
-            { name: { en: 'Elder Treant', fr: 'Tréant ancien' }, sprite: 'golem', isBoss: true, hp: 115, dmg: 15, armor: 5, xp: 75 }
+            { name: { en: 'Sprout Slime', fr: 'Petit Slime Vert' }, sprite: 'slime_cute_green', isBoss: false, hp: 42, dmg: 7, armor: 1, xp: 25 },
+            { name: { en: 'Thorn Slime', fr: 'Slime Épineux' }, sprite: 'slime_spiky_dark', isBoss: false, hp: 52, dmg: 9, armor: 2, xp: 30 },
+            { name: { en: 'Dusk Spike Slime', fr: 'Slime Sombre Épineux' }, sprite: 'slime_spiky_abyss', isBoss: false, hp: 60, dmg: 11, armor: 2, xp: 35 },
+            { name: { en: 'Giant Violet Slime', fr: 'Slime Géant Violet' }, sprite: 'slime_boss_purple', isBoss: true, hp: 115, dmg: 15, armor: 5, xp: 75 }
         ]
     },
     {
@@ -24,7 +24,7 @@ export const DUNGEONS = [
         theme: { skyTop: '#14262b', skyBot: '#1e3a3f', groundTop: '#2a4d45', groundBot: '#162d28', accent: '#2dd4bf' },
         waves: [
             { name: { en: 'Bog Spider', fr: 'Araignée des marais' }, sprite: 'spider', isBoss: false, hp: 85, dmg: 15, armor: 4, xp: 45 },
-            { name: { en: 'Swamp Slime', fr: 'Gluant toxique' }, sprite: 'slime', isBoss: false, hp: 95, dmg: 17, armor: 5, xp: 50 },
+            { name: { en: 'Swamp Slime', fr: 'Slime des marais' }, sprite: 'slime_spiky_dark', isBoss: false, hp: 95, dmg: 17, armor: 5, xp: 50 },
             { name: { en: 'Mire Goblin', fr: 'Gobelin fangeux' }, sprite: 'goblin', isBoss: false, hp: 105, dmg: 19, armor: 6, xp: 55 },
             { name: { en: 'Hydra Broodmother', fr: 'Matriarche des marais' }, sprite: 'spider', isBoss: true, hp: 210, dmg: 26, armor: 9, xp: 120 }
         ]
@@ -50,7 +50,7 @@ export const DUNGEONS = [
         theme: { skyTop: '#191836', skyBot: '#2b2859', groundTop: '#3b3778', groundBot: '#1e1b4b', accent: '#818cf8' },
         waves: [
             { name: { en: 'Crystal Spider', fr: 'Araignée de cristal' }, sprite: 'spider', isBoss: false, hp: 220, dmg: 35, armor: 13, xp: 110 },
-            { name: { en: 'Prism Slime', fr: 'Gluant prismatique' }, sprite: 'slime', isBoss: false, hp: 245, dmg: 39, armor: 14, xp: 120 },
+            { name: { en: 'Prism Slime', fr: 'Slime prismatique' }, sprite: 'slime_spiky_abyss', isBoss: false, hp: 245, dmg: 39, armor: 14, xp: 120 },
             { name: { en: 'Geode Golem', fr: 'Golem de géode' }, sprite: 'golem', isBoss: false, hp: 280, dmg: 42, armor: 18, xp: 135 },
             { name: { en: 'Amethyst Colossus', fr: 'Colosse d’améthyste' }, sprite: 'golem', isBoss: true, hp: 520, dmg: 54, armor: 22, xp: 280 }
         ]
@@ -101,7 +101,7 @@ export const DUNGEONS = [
         goldReward: 850,
         theme: { skyTop: '#1a2414', skyBot: '#2c3d22', groundTop: '#3f572f', groundBot: '#1e2b16', accent: '#a3e635' },
         waves: [
-            { name: { en: 'Plague Slime', fr: 'Gluant pestilentiel' }, sprite: 'slime', isBoss: false, hp: 910, dmg: 120, armor: 45, xp: 400 },
+            { name: { en: 'Plague Slime', fr: 'Slime pestilentiel' }, sprite: 'slime_spiky_dark', isBoss: false, hp: 910, dmg: 120, armor: 45, xp: 400 },
             { name: { en: 'Venom Wolf', fr: 'Loup venimeux' }, sprite: 'wolf', isBoss: false, hp: 980, dmg: 128, armor: 48, xp: 430 },
             { name: { en: 'Blight Golem', fr: 'Golem corrompu' }, sprite: 'golem', isBoss: false, hp: 1080, dmg: 136, armor: 55, xp: 460 },
             { name: { en: 'Abyssal Fiend', fr: 'Démon abyssal' }, sprite: 'demon', isBoss: true, hp: 1950, dmg: 170, armor: 62, xp: 920 }
@@ -158,134 +158,399 @@ export function rollDropForEnemy(dungeonId, isBoss = false) {
     };
 }
 
-export function drawEnemySprite(ctx, spriteType, isBoss, tick, isHurt, cx, groundY) {
-    const scale = isBoss ? 2 : 1;
-    const bob = tick % 4 >= 2 ? 1 : 0;
+function drawSlimeSpike(ctx, baseX, baseY, angle, length, width, fillMain, fillEdge, strokeColor) {
+    ctx.save();
+    ctx.translate(baseX, baseY);
+    ctx.rotate(angle);
 
-    const px = (dx, dy, w, h, color) => {
-        ctx.fillStyle = isHurt ? '#ffffff' : color;
-        ctx.fillRect(
-            Math.round(cx + dx * scale),
-            Math.round(groundY + (dy + bob) * scale),
-            Math.round(w * scale),
-            Math.round(h * scale)
-        );
+    const grad = ctx.createLinearGradient(0, 0, 0, -length);
+    grad.addColorStop(0, fillMain);
+    grad.addColorStop(1, fillEdge);
+
+    ctx.beginPath();
+    ctx.moveTo(-width * 0.5, 4);
+    ctx.quadraticCurveTo(-width * 0.22, -length * 0.55, 0, -length);
+    ctx.quadraticCurveTo(width * 0.22, -length * 0.55, width * 0.5, 4);
+    ctx.closePath();
+
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = strokeColor;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(-width * 0.14, -2);
+    ctx.lineTo(0, -length * 0.88);
+    ctx.lineTo(width * 0.08, -4);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+    ctx.fill();
+
+    ctx.restore();
+}
+
+function drawSlimeHD(ctx, cx, groundY, baseScale, animTime, isHurt, variant) {
+    const configs = {
+        slime_cute_green: {
+            scale: 0.72,
+            top: '#a7f3d0',
+            mid: '#34d399',
+            bot: '#059669',
+            rim: '#064e3b',
+            bubble: '#d1fae5',
+            mood: 'cute',
+            spikes: false
+        },
+        slime_spiky_dark: {
+            scale: 0.98,
+            top: '#22723c',
+            mid: '#14532d',
+            bot: '#052e16',
+            rim: '#02170b',
+            bubble: '#86efac',
+            spikeMain: '#14532d',
+            spikeEdge: '#86efac',
+            mood: 'mean',
+            spikes: true
+        },
+        slime_spiky_abyss: {
+            scale: 1.06,
+            top: '#1f6e68',
+            mid: '#11423e',
+            bot: '#041f1d',
+            rim: '#021210',
+            bubble: '#99f6e4',
+            spikeMain: '#0f3d39',
+            spikeEdge: '#5eead4',
+            mood: 'mean',
+            spikes: true
+        },
+        slime_boss_purple: {
+            scale: 1.65,
+            top: '#a855f7',
+            mid: '#581c87',
+            bot: '#24073d',
+            rim: '#120221',
+            bubble: '#f0abfc',
+            spikeMain: '#3b0764',
+            spikeEdge: '#e879f9',
+            mood: 'boss',
+            spikes: true
+        }
     };
 
-    // Ombre au sol
-    ctx.fillStyle = 'rgba(0,0,0,0.42)';
-    ctx.fillRect(Math.round(cx - 11 * scale), Math.round(groundY - 2), Math.round(22 * scale), 3);
+    const cfg = configs[variant] || configs.slime_cute_green;
+    const scale = cfg.scale * baseScale;
 
-    const out = '#0b0d13';
+    const bounceSpeed = cfg.mood === 'cute' ? 5.2 : 3.8;
+    const bounce = Math.sin(animTime * bounceSpeed);
+    const stretchX = 1 - bounce * 0.055;
+    const stretchY = 1 + bounce * 0.065;
 
-    if (spriteType === 'slime') {
-        px(-10, -14, 20, 14, out);
-        px(-8, -17, 16, 4, out);
-        px(-9, -13, 18, 12, '#16a34a');
-        px(-7, -15, 14, 11, '#4ade80');
-        px(-5, -14, 5, 3, '#bbf7d0');
-        px(-6, -9, 3, 4, out);
-        px(1, -9, 3, 4, out);
-        px(-5, -9, 1, 1, '#ffffff');
-        px(2, -9, 1, 1, '#ffffff');
-    } else if (spriteType === 'goblin') {
-        px(-7, -24, 14, 12, out);
-        px(-11, -21, 4, 4, out);
-        px(7, -21, 4, 4, out);
-        px(-6, -23, 12, 10, '#4d7c0f');
-        px(-10, -20, 3, 2, '#84cc16');
-        px(7, -20, 3, 2, '#84cc16');
-        px(-4, -19, 2, 2, '#ef4444');
-        px(2, -19, 2, 2, '#ef4444');
-        px(-6, -12, 12, 12, out);
-        px(-5, -11, 10, 7, '#78350f');
-        px(-5, -4, 4, 4, '#4d7c0f');
-        px(1, -4, 4, 4, '#4d7c0f');
-    } else if (spriteType === 'wolf') {
-        px(-12, -16, 22, 11, out);
-        px(-14, -22, 11, 9, out);
-        px(-13, -25, 3, 4, out);
-        px(-7, -25, 3, 4, out);
-        px(-11, -15, 20, 9, '#475569');
-        px(-13, -21, 9, 7, '#64748b');
-        px(-16, -18, 4, 4, '#94a3b8');
-        px(-11, -19, 2, 2, '#facc15');
-        px(-10, -5, 3, 5, out);
-        px(-4, -5, 3, 5, out);
-        px(4, -5, 3, 5, out);
-        px(8, -5, 3, 5, out);
-    } else if (spriteType === 'spider') {
-        px(-9, -15, 18, 11, out);
-        px(-8, -14, 16, 9, '#312e81');
-        px(-5, -12, 10, 4, '#6366f1');
-        px(-6, -9, 2, 2, '#ef4444');
-        px(-2, -9, 2, 2, '#ef4444');
-        px(2, -9, 2, 2, '#ef4444');
-        // Pattes
-        px(-13, -10, 4, 10, out);
-        px(9, -10, 4, 10, out);
-        px(-11, -7, 3, 7, out);
-        px(8, -7, 3, 7, out);
-    } else if (spriteType === 'skeleton') {
-        px(-7, -26, 14, 11, out);
-        px(-6, -25, 12, 9, '#e2e8f0');
-        px(-4, -22, 3, 3, out);
-        px(1, -22, 3, 3, out);
-        px(-3, -21, 1, 1, '#38bdf8');
-        px(2, -21, 1, 1, '#38bdf8');
-        px(-6, -15, 12, 15, out);
-        px(-4, -14, 8, 8, '#cbd5e1');
-        px(-4, -6, 3, 6, '#94a3b8');
-        px(1, -6, 3, 6, '#94a3b8');
-    } else if (spriteType === 'cultist') {
-        px(-8, -28, 16, 28, out);
-        px(-6, -27, 12, 9, '#581c87');
-        px(-4, -23, 8, 5, '#090b10');
-        px(-3, -21, 2, 2, '#c084fc');
-        px(1, -21, 2, 2, '#c084fc');
-        px(-7, -18, 14, 17, '#6b21a8');
-        px(-3, -16, 6, 14, '#a855f7');
-    } else if (spriteType === 'yeti') {
-        px(-11, -28, 22, 28, out);
-        px(-9, -27, 18, 9, '#bae6fd');
-        px(-6, -24, 12, 5, '#0284c7');
-        px(-4, -23, 2, 2, '#fef08a');
-        px(2, -23, 2, 2, '#fef08a');
-        px(-10, -18, 20, 14, '#e0f2fe');
-        px(-8, -4, 6, 4, '#7dd3fc');
-        px(2, -4, 6, 4, '#7dd3fc');
-    } else if (spriteType === 'demon') {
-        px(-11, -30, 3, 6, '#f59e0b');
-        px(8, -30, 3, 6, '#f59e0b');
-        px(-9, -27, 18, 27, out);
-        px(-7, -26, 14, 9, '#991b1b');
-        px(-4, -23, 2, 2, '#fef08a');
-        px(2, -23, 2, 2, '#fef08a');
-        px(-8, -17, 16, 13, '#dc2626');
-        px(-5, -14, 10, 7, '#f97316');
-        px(-7, -4, 5, 4, '#7f1d1d');
-        px(2, -4, 5, 4, '#7f1d1d');
-    } else if (spriteType === 'dragon') {
-        // Ailes
-        px(4, -28, 10, 14, out);
-        px(5, -27, 8, 11, '#991b1b');
-        // Corps & tête
-        px(-12, -26, 18, 26, out);
-        px(-14, -22, 8, 7, out);
-        px(-13, -21, 7, 5, '#dc2626');
-        px(-10, -20, 2, 2, '#fde047');
-        px(-9, -25, 13, 18, '#b91c1c');
-        px(-8, -17, 7, 10, '#f59e0b');
-        px(-8, -7, 5, 7, '#7f1d1d');
-        px(-1, -7, 5, 7, '#7f1d1d');
-    } else {
-        // golem par défaut
-        px(-11, -27, 22, 27, out);
-        px(-9, -26, 18, 22, '#57534e');
-        px(-7, -24, 14, 6, '#78716c');
-        px(-4, -22, 3, 2, '#38bdf8');
-        px(1, -22, 3, 2, '#38bdf8');
-        px(-8, -4, 6, 4, '#44403c');
-        px(2, -4, 6, 4, '#44403c');
+    const w = 138 * scale * stretchX;
+    const h = 108 * scale * stretchY;
+
+    ctx.save();
+    ctx.translate(cx, groundY);
+
+    if (isHurt) {
+        ctx.filter = 'brightness(2.3)';
     }
+
+    // Épines dorsales et latérales (pour les slimes méchants et le boss)
+    if (cfg.spikes) {
+        const spikeCount = cfg.mood === 'boss' ? 7 : 5;
+        const spread = cfg.mood === 'boss' ? 1.18 : 1.05;
+        for (let i = 0; i < spikeCount; i++) {
+            const t = spikeCount === 1 ? 0 : (i / (spikeCount - 1)) * 2 - 1;
+            const angle = t * spread;
+            const anchorX = Math.sin(angle) * (w * 0.44);
+            const anchorY = -h * 0.46 - Math.cos(angle) * (h * 0.48);
+            const centerFactor = 1 - Math.abs(t) * 0.28;
+            const spLen = (cfg.mood === 'boss' ? 40 : 28) * scale * centerFactor;
+            const spWid = (cfg.mood === 'boss' ? 18 : 13) * scale * centerFactor;
+
+            drawSlimeSpike(
+                ctx,
+                anchorX,
+                anchorY,
+                angle * 0.92,
+                spLen,
+                spWid,
+                cfg.spikeMain,
+                cfg.spikeEdge,
+                cfg.rim
+            );
+        }
+    }
+
+    // Corps gélatineux en dôme
+    const bodyGrad = ctx.createLinearGradient(0, -h, 0, 4);
+    bodyGrad.addColorStop(0, cfg.top);
+    bodyGrad.addColorStop(0.55, cfg.mid);
+    bodyGrad.addColorStop(1, cfg.bot);
+
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.5, -2);
+    ctx.bezierCurveTo(-w * 0.56, -h * 0.56, -w * 0.35, -h, 0, -h);
+    ctx.bezierCurveTo(w * 0.35, -h, w * 0.56, -h * 0.56, w * 0.5, -2);
+    ctx.quadraticCurveTo(0, 4, -w * 0.5, -2);
+    ctx.closePath();
+
+    ctx.fillStyle = bodyGrad;
+    ctx.fill();
+
+    // Ombrage naturel vers la base
+    ctx.save();
+    ctx.clip();
+    const baseShade = ctx.createLinearGradient(0, -h * 0.3, 0, 4);
+    baseShade.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    baseShade.addColorStop(1, 'rgba(0, 0, 0, 0.38)');
+    ctx.fillStyle = baseShade;
+    ctx.fillRect(-w * 0.6, -h, w * 1.2, h + 16);
+    ctx.restore();
+
+    // Contour net
+    ctx.lineWidth = Math.max(3, 3.8 * scale);
+    ctx.strokeStyle = cfg.rim;
+    ctx.stroke();
+
+    // Petites bulles d'air internes
+    const bob1 = Math.sin(animTime * 3.1) * 4 * scale;
+    const bob2 = Math.cos(animTime * 2.7) * 4 * scale;
+    ctx.fillStyle = cfg.bubble;
+    ctx.globalAlpha = 0.5;
+    ctx.beginPath();
+    ctx.arc(-w * 0.26, -h * 0.3 + bob1, 4.5 * scale, 0, Math.PI * 2);
+    ctx.arc(w * 0.28, -h * 0.38 + bob2, 3.8 * scale, 0, Math.PI * 2);
+    ctx.arc(w * 0.18, -h * 0.18 + bob1 * 0.6, 3 * scale, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // Reflet spéculaire humide (haut gauche)
+    ctx.save();
+    ctx.translate(-w * 0.22, -h * 0.68);
+    ctx.rotate(-0.46);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 14 * scale, 5.5 * scale, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(17 * scale, 2.5 * scale, 3.2 * scale, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Expression faciale
+    const eyeY = -h * 0.42;
+    const eyeOffsetX = w * 0.18;
+
+    if (cfg.mood === 'cute') {
+        const eyeR = 10.5 * scale;
+        ctx.fillStyle = '#062c22';
+        ctx.beginPath();
+        ctx.arc(-eyeOffsetX, eyeY, eyeR, 0, Math.PI * 2);
+        ctx.arc(eyeOffsetX, eyeY, eyeR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-eyeOffsetX - 3.2 * scale, eyeY - 3.5 * scale, 4 * scale, 0, Math.PI * 2);
+        ctx.arc(eyeOffsetX - 3.2 * scale, eyeY - 3.5 * scale, 4 * scale, 0, Math.PI * 2);
+        ctx.arc(-eyeOffsetX + 3.2 * scale, eyeY + 3 * scale, 1.8 * scale, 0, Math.PI * 2);
+        ctx.arc(eyeOffsetX + 3.2 * scale, eyeY + 3 * scale, 1.8 * scale, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(244, 114, 182, 0.55)';
+        ctx.beginPath();
+        ctx.ellipse(-eyeOffsetX - 9 * scale, eyeY + 11 * scale, 7.5 * scale, 4.2 * scale, 0, 0, Math.PI * 2);
+        ctx.ellipse(eyeOffsetX + 9 * scale, eyeY + 11 * scale, 7.5 * scale, 4.2 * scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#062c22';
+        ctx.lineWidth = 3 * scale;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(-4.5 * scale, eyeY + 11 * scale, 4.5 * scale, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(4.5 * scale, eyeY + 11 * scale, 4.5 * scale, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+    } else if (cfg.mood === 'mean') {
+        const eyeR = 8.5 * scale;
+        ctx.fillStyle = '#090d16';
+        ctx.beginPath();
+        ctx.ellipse(-eyeOffsetX, eyeY, eyeR * 1.1, eyeR * 0.9, 0.18, 0, Math.PI * 2);
+        ctx.ellipse(eyeOffsetX, eyeY, eyeR * 1.1, eyeR * 0.9, -0.18, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(-eyeOffsetX, eyeY, eyeR * 0.62, 0, Math.PI * 2);
+        ctx.arc(eyeOffsetX, eyeY, eyeR * 0.62, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#090d16';
+        ctx.beginPath();
+        ctx.ellipse(-eyeOffsetX, eyeY, 1.8 * scale, eyeR * 0.55, 0, 0, Math.PI * 2);
+        ctx.ellipse(eyeOffsetX, eyeY, 1.8 * scale, eyeR * 0.55, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = cfg.rim;
+        ctx.lineWidth = 4.2 * scale;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-eyeOffsetX - 11 * scale, eyeY - 12 * scale);
+        ctx.lineTo(-eyeOffsetX + 9 * scale, eyeY - 5 * scale);
+        ctx.moveTo(eyeOffsetX + 11 * scale, eyeY - 12 * scale);
+        ctx.lineTo(eyeOffsetX - 9 * scale, eyeY - 5 * scale);
+        ctx.stroke();
+
+        ctx.strokeStyle = cfg.rim;
+        ctx.lineWidth = 3 * scale;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-14 * scale, eyeY + 16 * scale);
+        ctx.lineTo(-7 * scale, eyeY + 12 * scale);
+        ctx.lineTo(0, eyeY + 16 * scale);
+        ctx.lineTo(7 * scale, eyeY + 12 * scale);
+        ctx.lineTo(14 * scale, eyeY + 16 * scale);
+        ctx.stroke();
+    } else {
+        const eyeR = 9.5 * scale;
+        ctx.fillStyle = '#090212';
+        ctx.beginPath();
+        ctx.ellipse(-eyeOffsetX, eyeY, eyeR * 1.2, eyeR * 0.85, 0.24, 0, Math.PI * 2);
+        ctx.ellipse(eyeOffsetX, eyeY, eyeR * 1.2, eyeR * 0.85, -0.24, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(-eyeOffsetX, eyeY, eyeR * 0.65, 0, Math.PI * 2);
+        ctx.arc(eyeOffsetX, eyeY, eyeR * 0.65, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(-eyeOffsetX, eyeY, eyeR * 0.28, 0, Math.PI * 2);
+        ctx.arc(eyeOffsetX, eyeY, eyeR * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = cfg.rim;
+        ctx.lineWidth = 5 * scale;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-eyeOffsetX - 13 * scale, eyeY - 14 * scale);
+        ctx.lineTo(-eyeOffsetX + 11 * scale, eyeY - 4 * scale);
+        ctx.moveTo(eyeOffsetX + 13 * scale, eyeY - 14 * scale);
+        ctx.lineTo(eyeOffsetX - 11 * scale, eyeY - 4 * scale);
+        ctx.stroke();
+
+        ctx.fillStyle = '#140324';
+        ctx.beginPath();
+        ctx.moveTo(-22 * scale, eyeY + 19 * scale);
+        ctx.quadraticCurveTo(0, eyeY + 9 * scale, 22 * scale, eyeY + 19 * scale);
+        ctx.quadraticCurveTo(0, eyeY + 28 * scale, -22 * scale, eyeY + 19 * scale);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#f3e8ff';
+        ctx.beginPath();
+        ctx.moveTo(-13 * scale, eyeY + 15 * scale);
+        ctx.lineTo(-9 * scale, eyeY + 22 * scale);
+        ctx.lineTo(-5 * scale, eyeY + 14 * scale);
+        ctx.moveTo(5 * scale, eyeY + 14 * scale);
+        ctx.lineTo(9 * scale, eyeY + 22 * scale);
+        ctx.lineTo(13 * scale, eyeY + 15 * scale);
+        ctx.fill();
+    }
+
+    ctx.restore();
+}
+
+export function drawEnemySprite(ctx, spriteType, isBoss, animTime, isHurt, cx, groundY) {
+    if (
+        spriteType === 'slime_cute_green' ||
+        spriteType === 'slime_spiky_dark' ||
+        spriteType === 'slime_spiky_abyss' ||
+        spriteType === 'slime_boss_purple'
+    ) {
+        drawSlimeHD(ctx, cx, groundY, 1.0, animTime, isHurt, spriteType);
+        return;
+    }
+
+    const scale = isBoss ? 1.55 : 1.0;
+    const themes = {
+        goblin: { body: '#65a30d', head: '#84cc16', trim: '#78350f', eye: '#ef4444' },
+        wolf: { body: '#475569', head: '#64748b', trim: '#94a3b8', eye: '#facc15' },
+        spider: { body: '#312e81', head: '#4338ca', trim: '#1e1b4b', eye: '#ef4444' },
+        skeleton: { body: '#cbd5e1', head: '#f1f5f9', trim: '#64748b', eye: '#38bdf8' },
+        cultist: { body: '#581c87', head: '#6b21a8', trim: '#a855f7', eye: '#e879f9' },
+        yeti: { body: '#bae6fd', head: '#e0f2fe', trim: '#0284c7', eye: '#fef08a' },
+        demon: { body: '#b91c1c', head: '#dc2626', trim: '#f59e0b', eye: '#fef08a' },
+        dragon: { body: '#991b1b', head: '#dc2626', trim: '#f59e0b', eye: '#fde047' },
+        golem: { body: '#57534e', head: '#78716c', trim: '#44403c', eye: '#38bdf8' }
+    };
+
+    const pal = themes[spriteType] || themes.golem;
+    const bob = Math.sin(animTime * 4.2) * 5 * scale;
+    const w = 112 * scale;
+    const h = 136 * scale;
+
+    ctx.save();
+    ctx.translate(cx, groundY);
+
+    if (isHurt) {
+        ctx.filter = 'brightness(2.3)';
+    }
+
+    ctx.lineWidth = Math.max(3.5, 4 * scale);
+    ctx.strokeStyle = '#090d16';
+    ctx.lineJoin = 'round';
+
+    if (spriteType === 'dragon') {
+        ctx.fillStyle = pal.trim;
+        ctx.beginPath();
+        ctx.moveTo(10 * scale, -h * 0.65 + bob);
+        ctx.lineTo(w * 0.68, -h * 0.92 + bob);
+        ctx.lineTo(w * 0.52, -h * 0.42 + bob);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+    } else if (spriteType === 'demon') {
+        ctx.fillStyle = pal.trim;
+        ctx.beginPath();
+        ctx.moveTo(-24 * scale, -h * 0.85 + bob);
+        ctx.lineTo(-38 * scale, -h * 1.08 + bob);
+        ctx.lineTo(-10 * scale, -h * 0.92 + bob);
+        ctx.moveTo(24 * scale, -h * 0.85 + bob);
+        ctx.lineTo(38 * scale, -h * 1.08 + bob);
+        ctx.lineTo(10 * scale, -h * 0.92 + bob);
+        ctx.fill();
+        ctx.stroke();
+    }
+
+    const bodyGrad = ctx.createLinearGradient(0, -h * 0.64 + bob, 0, bob);
+    bodyGrad.addColorStop(0, pal.body);
+    bodyGrad.addColorStop(1, pal.trim);
+
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath();
+    ctx.roundRect(-w * 0.38, -h * 0.64 + bob, w * 0.76, h * 0.6, 22 * scale);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = pal.head;
+    ctx.beginPath();
+    ctx.roundRect(-w * 0.32, -h * 0.96 + bob, w * 0.64, h * 0.42, 20 * scale);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = pal.eye;
+    ctx.beginPath();
+    ctx.arc(-16 * scale, -h * 0.75 + bob, 6.5 * scale, 0, Math.PI * 2);
+    ctx.arc(16 * scale, -h * 0.75 + bob, 6.5 * scale, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
 }

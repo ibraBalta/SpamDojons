@@ -50,6 +50,10 @@ body {
     image-rendering: crisp-edges;
 }
 
+#game-container canvas.battle-canvas {
+    image-rendering: auto;
+}
+
 /* OVERLAY MENU PRINCIPAL (ESTHÉTIQUE DARK FANTASY TEXTURÉE) */
 .char-menu-overlay {
     position: absolute;
@@ -169,7 +173,8 @@ body {
     background: linear-gradient(180deg, #3b1820 0%, #1f0d12 100%);
 }
 
-.top-mute-btn img {
+.top-mute-btn img,
+.top-mute-btn svg {
     width: 100%;
     height: 100%;
     image-rendering: pixelated;
@@ -602,7 +607,7 @@ body {
 }
 
 /* =========================================================
-   CARTE DES 10 DONJONS & CHEMINS
+   CARTE ANCIENNE & 10 DONJONS
    ========================================================= */
 .dungeon-map-overlay,
 .dungeon-battle-overlay {
@@ -635,35 +640,19 @@ body {
     grid-template-rows: auto 1fr auto;
 }
 
-.gold-coin-dot {
-    color: #fbbf24;
-    font-size: 2.1cqh;
-}
-
-.map-progress-pill {
-    display: flex;
-    align-items: center;
-    gap: 0.5cqw;
-    background: #131824;
-    border: 0.22cqh solid #374151;
-    padding: 0.6cqh 1cqw;
-    font-size: 1.85cqh;
-    color: #cbd5e1;
-}
-
-.map-progress-pill strong {
-    color: #4ade80;
-}
-
 .map-hero-btn {
     background: linear-gradient(180deg, #2563eb 0%, #1e3a8a 100%);
     border: 0.25cqh solid #60a5fa;
+    box-shadow:
+            inset 0 0.15cqh 0 rgba(255, 255, 255, 0.3),
+            0 0.25cqh 0.5cqh rgba(0, 0, 0, 0.55);
     color: #ffffff;
     font-family: inherit;
     font-size: 1.85cqh;
     font-weight: bold;
     letter-spacing: 0.08em;
     padding: 0.65cqh 1.3cqw;
+    text-shadow: 0 0.18cqh 0 #172554;
     cursor: pointer;
 }
 
@@ -675,14 +664,26 @@ body {
     position: relative;
     width: 100%;
     height: 100%;
-    border: 0.25cqh solid #374151;
-    background:
-            radial-gradient(circle at 12% 72%, rgba(34, 197, 94, 0.25) 0%, transparent 28%),
-            radial-gradient(circle at 38% 32%, rgba(99, 102, 241, 0.24) 0%, transparent 26%),
-            radial-gradient(circle at 60% 28%, rgba(56, 189, 248, 0.25) 0%, transparent 26%),
-            radial-gradient(circle at 88% 35%, rgba(239, 68, 68, 0.28) 0%, transparent 32%),
-            linear-gradient(135deg, #162622 0%, #1a2436 48%, #2b161a 100%);
+    border: 0.35cqh solid #6e573a;
+    outline: 0.22cqh solid #090b10;
+    box-shadow: inset 0 0 2.4cqh rgba(66, 51, 31, 0.45);
+    background: #dfd0ae;
     overflow: hidden;
+}
+
+.world-map-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.world-map-bg-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
 }
 
 .world-map-paths {
@@ -691,28 +692,38 @@ body {
     width: 100%;
     height: 100%;
     pointer-events: none;
+    z-index: 1;
+}
+
+.map-path-outline {
+    fill: none;
+    stroke: #f5ecd6;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    opacity: 0.7;
 }
 
 .map-path-line {
     fill: none;
-    stroke-width: 0.9;
+    stroke-width: 0.85;
     stroke-linecap: round;
 }
 
 .map-path-line.is-unlocked {
-    stroke: #fbbf24;
-    filter: drop-shadow(0 0 0.6px rgba(251, 191, 36, 0.8));
+    stroke: #5c3a18;
+    stroke-dasharray: 2.2 1.2;
 }
 
 .map-path-line.is-locked {
-    stroke: #475569;
-    stroke-dasharray: 1.6 1.4;
+    stroke: #8c7554;
+    stroke-dasharray: 1.4 1.6;
     opacity: 0.65;
 }
 
 .world-map-nodes {
     position: absolute;
     inset: 0;
+    z-index: 2;
 }
 
 .dungeon-node {
@@ -727,51 +738,103 @@ body {
     font-family: inherit;
     cursor: pointer;
     z-index: 2;
-    transition: transform 0.12s ease;
+    transition: transform 0.14s ease;
 }
 
 .dungeon-node.is-unlocked:hover {
-    transform: translate(-50%, -54%) scale(1.06);
-    z-index: 5;
+    transform: translate(-50%, -55%) scale(1.08);
+    z-index: 6;
 }
 
 .dungeon-node.is-locked {
     cursor: not-allowed;
-    opacity: 0.62;
+    opacity: 0.82;
 }
 
-.node-badge {
-    width: 4.8cqh;
-    height: 4.8cqh;
-    border-radius: 50%;
-    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-    border: 0.35cqh solid var(--node-accent, #64748b);
-    box-shadow: 0 0.4cqh 1cqh rgba(0, 0, 0, 0.85);
+.node-thumbnail {
+    position: relative;
+    width: 10.6cqh;
+    height: 6.5cqh;
+    border-radius: 0.8cqh;
+    overflow: hidden;
+    background: #0f172a;
+    border: 0.34cqh solid var(--node-accent, #64748b);
+    outline: 0.22cqh solid #090b10;
+    box-shadow:
+            inset 0 0.15cqh 0 rgba(255, 255, 255, 0.3),
+            0 0.55cqh 1.2cqh rgba(0, 0, 0, 0.65);
+}
+
+.dungeon-node.is-locked .node-thumbnail {
+    border-color: #475569;
+    filter: grayscale(0.8) brightness(0.74);
+}
+
+.dungeon-node.is-current .node-thumbnail {
+    animation: cgCurrentNodePulse 1.8s ease-in-out infinite;
+}
+
+@keyframes cgCurrentNodePulse {
+    0%, 100% {
+        box-shadow:
+                0 0 1cqh var(--node-accent, #4ade80),
+                0 0.55cqh 1.2cqh rgba(0, 0, 0, 0.7);
+    }
+    50% {
+        box-shadow:
+                0 0 2.1cqh var(--node-accent, #4ade80),
+                0 0 0.45cqh #ffffff,
+                0 0.55cqh 1.2cqh rgba(0, 0, 0, 0.7);
+    }
+}
+
+.node-thumb-svg,
+.node-thumb-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.node-index {
+    position: absolute;
+    top: 0.25cqh;
+    left: 0.3cqw;
+    background: rgba(9, 11, 16, 0.92);
+    border: 0.16cqh solid var(--node-accent, #64748b);
+    border-radius: 0.35cqh;
+    color: #ffffff;
+    font-size: 1.25cqh;
+    font-weight: bold;
+    line-height: 1;
+    padding: 0.2cqh 0.38cqw;
+    box-shadow: 0 0.15cqh 0.3cqh rgba(0, 0, 0, 0.8);
+}
+
+.dungeon-node.is-locked .node-index {
+    border-color: #475569;
+    color: #94a3b8;
+}
+
+.node-lock-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(9, 11, 16, 0.52);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 2.1cqh;
-    font-weight: bold;
-    color: #ffffff;
-}
-
-.dungeon-node.is-locked .node-badge {
-    border-color: #475569;
-    background: #111622;
-    font-size: 1.8cqh;
-}
-
-.dungeon-node.is-current .node-badge {
-    box-shadow: 0 0 1.4cqh var(--node-accent, #4ade80);
+    color: #e2e8f0;
 }
 
 .node-card {
-    background: rgba(11, 15, 24, 0.92);
-    border: 0.18cqh solid #374151;
-    padding: 0.45cqh 0.7cqw;
+    background: linear-gradient(180deg, rgba(19, 25, 38, 0.95) 0%, rgba(10, 14, 22, 0.96) 100%);
+    border: 0.22cqh solid #374151;
+    outline: 0.16cqh solid #090b10;
+    border-radius: 0.55cqh;
+    padding: 0.38cqh 0.65cqw;
     text-align: center;
-    min-width: 10.5cqw;
-    box-shadow: 0 0.4cqh 0.9cqh rgba(0, 0, 0, 0.75);
+    min-width: 9.8cqw;
+    box-shadow: 0 0.45cqh 0.9cqh rgba(0, 0, 0, 0.65);
 }
 
 .dungeon-node.is-unlocked .node-card {
@@ -779,36 +842,21 @@ body {
 }
 
 .node-title {
-    font-size: 1.45cqh;
+    font-size: 1.4cqh;
     font-weight: bold;
     color: #f8fafc;
+    text-shadow: 0 0.15cqh 0 #090b10;
     white-space: nowrap;
 }
 
 .node-meta {
-    font-size: 1.3cqh;
+    font-size: 1.15cqh;
     margin-top: 0.15cqh;
-}
-
-.node-gold {
-    color: #fde047;
-    font-weight: bold;
 }
 
 .node-lock-txt {
     color: #94a3b8;
-    font-size: 1.15cqh;
-}
-
-.node-status-tag {
-    display: inline-block;
-    margin-top: 0.2cqh;
-    padding: 0.1cqh 0.35cqw;
-    background: #14532d;
-    border: 0.12cqh solid #4ade80;
-    color: #86efac;
-    font-size: 1.05cqh;
-    font-weight: bold;
+    font-size: 1.08cqh;
 }
 
 /* =========================================================
