@@ -2,7 +2,8 @@ import {
     EQUIPMENT_CATALOG,
     SLOT_TYPES,
     createItemInstance,
-    computeItemStats
+    computeItemStats,
+    computeItemSellPrice
 } from '../data/items.js';
 
 export const INVENTORY_SIZE = 24; // 4 colonnes x 6 lignes
@@ -181,6 +182,37 @@ export class PlayerState {
         this.inventory[emptyIndex] = instance;
         this._notify();
         return instance;
+    }
+
+    sellFromInventory(invIndex) {
+        const item = this.inventory[invIndex];
+        if (!this._isValidItem(item)) return 0;
+
+        const price = computeItemSellPrice(item);
+        this.inventory[invIndex] = null;
+        this.gold = Math.max(0, this.gold + price);
+        this._notify();
+        return price;
+    }
+
+    sellAllInventory() {
+        let count = 0;
+        let totalGold = 0;
+
+        for (let i = 0; i < this.inventory.length; i++) {
+            const item = this.inventory[i];
+            if (!this._isValidItem(item)) continue;
+
+            totalGold += computeItemSellPrice(item);
+            this.inventory[i] = null;
+            count += 1;
+        }
+
+        if (count === 0) return { count: 0, totalGold: 0 };
+
+        this.gold = Math.max(0, this.gold + totalGold);
+        this._notify();
+        return { count, totalGold };
     }
 
     equipFromInventory(invIndex) {

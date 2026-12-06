@@ -25,6 +25,7 @@ export const RARITIES = {
         color: '#8e9aaf',
         glow: 'rgba(142, 154, 175, 0.22)',
         multiplier: 1.0,
+        sellBaseValue: 10,
         label: { en: 'Common', fr: 'Commun' }
     },
     rare: {
@@ -32,6 +33,7 @@ export const RARITIES = {
         color: '#3898ec',
         glow: 'rgba(56, 152, 236, 0.35)',
         multiplier: 1.35,
+        sellBaseValue: 25,
         label: { en: 'Rare', fr: 'Rare' }
     },
     epic: {
@@ -39,6 +41,7 @@ export const RARITIES = {
         color: '#a855f7',
         glow: 'rgba(168, 85, 247, 0.42)',
         multiplier: 1.75,
+        sellBaseValue: 60,
         label: { en: 'Epic', fr: 'Épique' }
     },
     legendary: {
@@ -46,6 +49,7 @@ export const RARITIES = {
         color: '#f59e0b',
         glow: 'rgba(245, 158, 11, 0.5)',
         multiplier: 2.25,
+        sellBaseValue: 140,
         label: { en: 'Legendary', fr: 'Légendaire' }
     }
 };
@@ -53,6 +57,7 @@ export const RARITIES = {
 const ROLL_MIN = 0.75;
 const ROLL_MAX = 1.25;
 const TRINKET_STAT_COUNT = 3;
+const SELL_LEVEL_STEP = 0.2;
 
 function rollStatMultiplier() {
     return ROLL_MIN + Math.random() * (ROLL_MAX - ROLL_MIN);
@@ -923,6 +928,15 @@ export function getVisualForItem(baseId, level) {
 
 export function getWeaponGripOffset(baseId) {
     return EQUIPMENT_CATALOG[baseId]?.gripOffset || { x: 8, y: 22 };
+}
+
+export function computeItemSellPrice(itemInstance) {
+    if (!itemInstance) return 0;
+    const rarity = RARITIES[itemInstance.rarity] || RARITIES.common;
+    const baseValue = rarity.sellBaseValue ?? 10;
+    const lvlIndex = Math.max(0, Math.floor(itemInstance.level || 1) - 1);
+    const levelMultiplier = 1 + lvlIndex * SELL_LEVEL_STEP;
+    return Math.max(1, Math.round(baseValue * levelMultiplier));
 }
 
 export function computeItemStats(itemInstance) {
